@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>実装基板 納期管理・自動督促システム（紹介）</title>
+<style>
+  body { font-family: "Yu Gothic", "Hiragino Sans", sans-serif; margin: 0; background: #faf6fb; color: #333; line-height: 1.7; }
+  header { background: linear-gradient(90deg, #f4a6c6, #b9a4e8, #9fd3f5); color: #fff; padding: 28px 24px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; opacity: .95; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px; }
+  section { background: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  h2 { font-size: 1.15rem; margin-top: 0; color: #7b5ea7; }
+  ol, ul { padding-left: 1.3em; }
+  .note { font-size: .9rem; color: #666; }
+  footer { text-align: center; font-size: .85rem; color: #888; padding: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>実装基板 納期管理・自動督促システム</h1>
+  <p>部品の納期回答を一覧で管理し、遅れそうな注文に督促メールを準備する仕組みの紹介ページです。</p>
+</header>
+<main>
+  <section>
+    <h2>このページについて</h2>
+    <p>このページは、システムの仕組みを説明するためのものです。実際の取引先名、品目、納期、担当者名、パスワードなどの業務データは含みません。</p>
+  </section>
+
+  <section>
+    <h2>できること</h2>
+    <ul>
+      <li><b>CSV の取り込み</b>: 基幹システムから出力した CSV を手動で取り込みます。</li>
+      <li><b>納期の判定</b>: 親コード（製品）ごとに、部品がそろうかどうかを判定します。</li>
+      <li><b>督促対象の一覧</b>: 納期回答が遅れている、または未回答の明細を一覧にします。</li>
+      <li><b>督促メールの準備</b>: 下書きを作り、担当者が承認してから送信します。</li>
+      <li><b>完成済みの管理</b>: 完成した親コードを登録し、一覧から外します。</li>
+      <li><b>Excel 出力</b>: 日々の管理表と完成済み一覧を Excel で出力します。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>安全に使うための仕組み</h2>
+    <ul>
+      <li>ログインして、管理者・担当者・閲覧者の権限で操作を分けます。</li>
+      <li>督促メールは、担当者の承認を経てから送信します。</li>
+      <li>古いデータや不備のあるデータは「要確認」として分け、自動では判断しません。</li>
+      <li>インターネットではなく、社内のパソコンだけで使う前提です。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>作業の流れ</h2>
+    <ol>
+      <li>基幹システムから CSV を出力する（手動）。</li>
+      <li>画面の「CSV 取込」からアップロードする。</li>
+      <li>「督促対象・要確認」と「セット・リスク」で内容を確認する。</li>
+      <li>督促メールの下書きを承認し、送信する。</li>
+      <li>完成したら「完成登録」を行い、Excel を出力する。</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="note">注意: このページは誰でも見られる公開ページです。業務で使う画面や実際のデータは、このページには載せていません。</p>
+  </section>
+</main>
+<footer>実装基板 納期管理・自動督促システム 紹介ページ</footer>
+</body>
+</html>
