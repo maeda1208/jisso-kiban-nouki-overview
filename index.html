@@ -5,40 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>実装基板 納期管理・自動督促システム（紹介）</title>
 <style>
-  :root { --pink:#f4a6c6; --lav:#b9a4e8; --sky:#9fd3f5; --ink:#4a3f5c; --muted:#8a7f99; }
+  :root { --ink:#4a3f5c; --muted:#8a7f99; --rose:#e8677f; --amber:#f2b84b; --mint:#6cc9a0; --pink:#f4a6c6; --lav:#b9a4e8; --sky:#9fd3f5; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Yu Gothic","Hiragino Sans",sans-serif; color:var(--ink); background:linear-gradient(180deg,#fdf6fb,#f3f1fb); min-height:100vh; line-height:1.6; }
-  .band { background:linear-gradient(90deg,#fbd3e6,#e6d5fb,#cfe8fb); color:#7b5ea7; text-align:center; font-size:13px; padding:8px 12px; }
-  .shell { display:grid; grid-template-columns:236px minmax(0,1fr); min-height:calc(100vh - 36px); }
-  aside { background:linear-gradient(180deg,#fbe4f1,#ece3fb); padding:24px 16px; }
-  .brand { display:flex; align-items:center; gap:10px; padding:0 8px 20px; }
+  body { margin:0; font-family:"Yu Gothic","Hiragino Sans",sans-serif; color:var(--ink); background:#fbf6fb; min-height:100vh; }
+  .stripe { background:repeating-linear-gradient(45deg,#fbd3e6 0 10px,#fdeaf3 10px 20px); color:#a0607a; text-align:center; font-size:12px; padding:6px 12px; }
+  .shell { display:grid; grid-template-columns:236px minmax(0,1fr); min-height:calc(100vh - 30px); }
+  aside { background:linear-gradient(180deg,#fbe4f1,#ece3fb); padding:22px 16px; }
+  .brand { display:flex; align-items:center; gap:10px; padding:0 8px 18px; }
   .brand .logo { width:40px; height:40px; border-radius:12px; background:#fff; display:grid; place-items:center; font-size:22px; }
   .brand b { display:block; font-size:15px; }
   .brand small { color:var(--muted); font-size:12px; }
   nav a { display:block; padding:11px 14px; margin:4px 0; border-radius:12px; color:var(--ink); text-decoration:none; font-size:14px; }
   nav a:hover { background:rgba(255,255,255,.7); }
   nav a.on { background:#fff; color:#7b5ea7; font-weight:bold; box-shadow:0 2px 8px rgba(120,90,160,.12); }
-  main { padding:28px 32px 48px; }
-  h1 { font-size:24px; margin:0 0 4px; }
-  .lead { color:var(--muted); margin:0 0 16px; font-size:14px; }
-  .shot { background:#fff; border-radius:18px; padding:12px; box-shadow:0 2px 10px rgba(120,90,160,.10); margin-bottom:16px; }
-  .shot img { display:block; width:100%; height:auto; border-radius:12px; }
-  .cap { font-size:12px; color:var(--muted); margin:8px 4px 0; }
-  .card { background:#fff; border-radius:18px; padding:18px 22px; box-shadow:0 2px 10px rgba(120,90,160,.08); margin-bottom:16px; }
-  .card h2 { font-size:15px; margin:0 0 10px; color:#7b5ea7; }
-  .card ul, .card ol { margin:0; padding-left:1.2em; font-size:14px; }
-  .card li { margin:6px 0; }
-  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
-  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+  main { padding:26px 30px 44px; }
+  h1 { font-size:24px; margin:0 0 16px; }
+  h1 .sample { font-size:12px; color:#a0607a; background:#fde3ea; border-radius:999px; padding:2px 10px; margin-left:8px; font-weight:normal; vertical-align:middle; }
+  .status { background:linear-gradient(90deg,#d9f5e6,#e8f7ef); border-radius:14px; padding:12px 18px; margin-bottom:18px; font-size:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
+  .kpi { border-radius:18px; padding:16px 18px; min-height:118px; }
+  .kpi .lb { font-size:13px; }
+  .kpi .ic { float:right; font-size:20px; }
+  .kpi .v { font-size:30px; font-weight:bold; margin-top:8px; }
+  .kpi .v small { font-size:14px; font-weight:normal; }
+  .kpi .d { font-size:12px; color:var(--muted); margin-top:2px; }
+  .k1 { background:#fde3ea; color:#b0405f; } .k2 { background:#dcf3e7; color:#2e7d5b; } .k3 { background:#fdf0d2; color:#9a6a00; } .k4 { background:#fde3ea; color:#b0405f; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-bottom:16px; }
+  .card { background:#fff; border-radius:18px; padding:18px 22px; box-shadow:0 2px 10px rgba(120,90,160,.08); }
+  .card h2 { font-size:15px; margin:0 0 12px; color:var(--ink); }
+  .bar { height:14px; border-radius:999px; background:#efeaf7; overflow:hidden; }
+  .bar span { display:block; height:100%; width:83%; background:linear-gradient(90deg,var(--pink),var(--lav),var(--sky)); }
+  .row { display:flex; justify-content:space-between; font-size:13px; margin:6px 0; }
+  .note { font-size:12px; color:var(--muted); margin:8px 0 0; }
+  .donutwrap { display:flex; align-items:center; gap:22px; }
+  .donut { width:150px; height:150px; border-radius:50%; flex:0 0 150px;
+    background:conic-gradient(var(--rose) 0 16.67%, var(--amber) 16.67% 83.33%, var(--mint) 83.33% 100%);
+    display:grid; place-items:center; }
+  .donut div { width:92px; height:92px; border-radius:50%; background:#fff; display:grid; place-items:center; text-align:center; font-size:12px; color:var(--muted); }
+  .donut b { display:block; font-size:24px; color:var(--ink); }
+  .legend div { font-size:13px; margin:6px 0; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  .prio { list-style:none; padding:0; margin:0; }
+  .prio li { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin:8px 0; border-radius:12px; background:#faf7fe; font-size:14px; }
+  .tg { flex:0 0 auto; font-size:12px; padding:2px 10px; border-radius:999px; }
+  .tg1 { background:#fde3ea; color:#b0405f; } .tg2 { background:#fdf0d2; color:#9a6a00; } .tg3 { background:#e7e1fb; color:#6a4fb0; }
+  .more { margin-top:16px; }
+  .more h2 { font-size:16px; color:#7b5ea7; margin:0 0 8px; }
+  .more ul { margin:0; padding-left:1.2em; font-size:14px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:18px; }
   @media (max-width:900px) {
     .shell { grid-template-columns:1fr; } aside { padding:14px; }
     nav { display:flex; flex-wrap:wrap; gap:6px; } nav a { margin:0; padding:8px 12px; }
-    .grid { grid-template-columns:1fr; } main { padding:20px 16px 40px; }
+    .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid { grid-template-columns:1fr; }
+    main { padding:18px 14px 36px; }
   }
 </style>
 </head>
 <body>
-<div class="band">このページは説明用です。画面は発表用の架空データで作成しています。実際の業務データは含みません。</div>
+<div class="stripe">発表用の架空データです（実際の業務データではありません）。メールは送信されず、送信箱に書き出すだけです。</div>
 <div class="shell">
   <aside>
     <div class="brand"><div class="logo">📦</div><div><b>実装基板 納期管理</b><small>自動督促システム</small></div></div>
@@ -50,15 +74,51 @@
     </nav>
   </aside>
   <main id="top">
-    <h1>概要</h1>
-    <p class="lead">部品の納期回答を一覧で管理し、遅れそうな注文に督促メールを準備する仕組みです。</p>
+    <h1>概要<span class="sample">例（架空の数字）</span></h1>
 
-    <div class="shot">
-      <img src="dashboard.png" alt="概要画面（発表用の架空データ）">
-      <p class="cap">概要画面の例（発表用の架空データ）</p>
+    <div class="status">● 本日分のデータ（例）</div>
+
+    <div class="kpis">
+      <div class="kpi k1"><span class="ic">📋</span><div class="lb">督促対象の明細</div><div class="v">4<small> 件</small></div><div class="d">完成済みを除く明細数</div></div>
+      <div class="kpi k2"><span class="ic">✅</span><div class="lb">納期回答済みの明細</div><div class="v">10<small> / 12 件</small></div><div class="d">回答区分が入っている明細</div></div>
+      <div class="kpi k3"><span class="ic">🔎</span><div class="lb">要確認の明細</div><div class="v">1<small> 件</small></div><div class="d">CSV の不備・日付の不足など</div></div>
+      <div class="kpi k4"><span class="ic">⚠️</span><div class="lb">遅延リスクのセット</div><div class="v">5<small> 件</small></div><div class="d">危険 1・注意 4</div></div>
     </div>
 
     <div class="grid">
+      <section class="card">
+        <h2>納期回答の進み</h2>
+        <div class="bar"><span></span></div>
+        <div class="row"><span>回答済み 10 件</span><span>全 12 件中 83%</span></div>
+        <p class="note">未回答は 2 件（例）。完成登録したセットの明細は含みません。</p>
+        <h2 style="margin-top:16px">対応の状況</h2>
+        <div class="row"><span>承認待ちの督促メール</span><b>3 件</b></div>
+        <div class="row"><span>完成登録済みのセット（一覧から除外）</span><b>1 件</b></div>
+      </section>
+
+      <section class="card">
+        <h2>セットのリスク（判定の内訳）</h2>
+        <div class="donutwrap">
+          <div class="donut"><div><span><b>6</b>件（セット）</span></div></div>
+          <div class="legend">
+            <div><span class="dot" style="background:var(--rose)"></span>危険 1</div>
+            <div><span class="dot" style="background:var(--amber)"></span>注意 4</div>
+            <div><span class="dot" style="background:var(--mint)"></span>問題なし 1</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>重要な対応事項（例）</h2>
+      <ul class="prio">
+        <li><span class="tg tg1">督促</span><span>納期回答が未回答の明細があります。督促メールの下書きを確認してください。</span></li>
+        <li><span class="tg tg2">注意</span><span>納期の遅れが見込まれるセットがあります。実装予定日を確認してください。</span></li>
+        <li><span class="tg tg3">要確認</span><span>CSV に不備がある明細があります。内容を確認してください。</span></li>
+      </ul>
+    </section>
+
+    <div class="grid more">
       <section class="card" id="features">
         <h2>📋 できること</h2>
         <ul>
@@ -84,7 +144,7 @@
 
     <section class="card" id="flow">
       <h2>🔁 作業の流れ</h2>
-      <ol>
+      <ol style="margin:0;padding-left:1.2em;font-size:14px">
         <li>基幹システムから CSV を手動で出力する。</li>
         <li>画面の「CSV 取込」からアップロードする。</li>
         <li>「督促対象・要確認」と「セット・リスク」で内容を確認する。</li>
@@ -94,6 +154,6 @@
     </section>
   </main>
 </div>
-<footer>実装基板 納期管理・自動督促システム 紹介ページ</footer>
+<footer>実装基板 納期管理・自動督促システム 紹介ページ（数字は架空の例）</footer>
 </body>
 </html>
