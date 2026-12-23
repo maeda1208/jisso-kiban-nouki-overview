@@ -5,66 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>実装基板 納期管理・自動督促システム（紹介）</title>
 <style>
-  body { font-family: "Yu Gothic", "Hiragino Sans", sans-serif; margin: 0; background: #faf6fb; color: #333; line-height: 1.7; }
-  header { background: linear-gradient(90deg, #f4a6c6, #b9a4e8, #9fd3f5); color: #fff; padding: 28px 24px; }
-  header h1 { margin: 0; font-size: 1.5rem; }
-  header p { margin: 4px 0 0; opacity: .95; }
-  main { max-width: 860px; margin: 0 auto; padding: 24px; }
-  section { background: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
-  h2 { font-size: 1.15rem; margin-top: 0; color: #7b5ea7; }
-  ol, ul { padding-left: 1.3em; }
-  .note { font-size: .9rem; color: #666; }
-  footer { text-align: center; font-size: .85rem; color: #888; padding: 16px; }
+  :root { --pink:#f4a6c6; --lav:#b9a4e8; --sky:#9fd3f5; --mint:#bfe8d4; --amber:#fbe3b0; --rose:#f7c6cf; --ink:#4a3f5c; --muted:#8a7f99; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Yu Gothic","Hiragino Sans",sans-serif; color:var(--ink);
+    background: linear-gradient(180deg,#fdf6fb,#f3f1fb); min-height:100vh; line-height:1.7; }
+  .band { background: linear-gradient(90deg,#fbd3e6,#e6d5fb,#cfe8fb); color:#7b5ea7; text-align:center; font-size:13px; padding:8px 12px; }
+  .shell { display:grid; grid-template-columns: 236px minmax(0,1fr); min-height:calc(100vh - 36px); }
+  aside { background: linear-gradient(180deg,#fbe4f1,#ece3fb); padding:24px 16px; }
+  .brand { display:flex; align-items:center; gap:10px; padding:0 8px 20px; }
+  .brand .logo { width:40px; height:40px; border-radius:12px; background:#fff; display:grid; place-items:center; font-size:22px; }
+  .brand b { display:block; font-size:15px; }
+  .brand small { color:var(--muted); font-size:12px; }
+  nav a { display:block; padding:11px 14px; margin:4px 0; border-radius:12px; color:var(--ink); text-decoration:none; font-size:14px; }
+  nav a:hover { background:rgba(255,255,255,.7); }
+  nav a.on { background:#fff; color:#7b5ea7; font-weight:bold; box-shadow:0 2px 8px rgba(120,90,160,.12); }
+  main { padding:28px 32px 48px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 20px; }
+  .notice { background:linear-gradient(90deg,#d9f5e6,#e8f7ef); border-radius:14px; padding:12px 18px; margin-bottom:20px; font-size:14px; }
+  .kpis { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+  .kpi { border-radius:18px; padding:16px 18px; min-height:112px; }
+  .kpi .lb { font-size:13px; color:var(--ink); }
+  .kpi .ic { float:right; font-size:22px; }
+  .kpi .v { font-size:16px; font-weight:bold; margin-top:12px; }
+  .kpi .d { font-size:12px; color:var(--muted); margin-top:4px; }
+  .k1 { background:#fde3ea; } .k2 { background:#dcf3e7; } .k3 { background:#fdf0d2; } .k4 { background:#e7e1fb; }
+  .grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  .card { background:#fff; border-radius:18px; padding:20px 22px; box-shadow:0 2px 10px rgba(120,90,160,.08); margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 12px; color:#7b5ea7; }
+  .card ul { margin:0; padding-left:1.2em; }
+  .card li { margin:6px 0; font-size:14px; }
+  .steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+  .steps li { counter-increment:s; position:relative; padding:10px 12px 10px 48px; margin:8px 0; background:#faf7fe; border-radius:12px; font-size:14px; }
+  .steps li::before { content:counter(s); position:absolute; left:12px; top:9px; width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--lav)); color:#fff; display:grid; place-items:center; font-size:13px; font-weight:bold; }
+  .note { font-size:12px; color:var(--muted); }
+  .tag { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; margin-right:6px; }
+  .t1 { background:#fde3ea; } .t2 { background:#dcf3e7; } .t3 { background:#e7e1fb; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; } aside { padding:14px; }
+    nav { display:flex; flex-wrap:wrap; gap:6px; } nav a { margin:0; padding:8px 12px; }
+    .kpis { grid-template-columns: repeat(2,minmax(0,1fr)); } .grid { grid-template-columns: 1fr; }
+    main { padding:20px 16px 40px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>実装基板 納期管理・自動督促システム</h1>
-  <p>部品の納期回答を一覧で管理し、遅れそうな注文に督促メールを準備する仕組みの紹介ページです。</p>
-</header>
-<main>
-  <section>
-    <h2>このページについて</h2>
-    <p>このページは、システムの仕組みを説明するためのものです。実際の取引先名、品目、納期、担当者名、パスワードなどの業務データは含みません。</p>
-  </section>
+<div class="band">このページは説明用です。実際の取引先・品目・納期・担当者などの業務データは含みません。</div>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="logo">📦</div><div><b>実装基板 納期管理</b><small>自動督促システム</small></div></div>
+    <nav>
+      <a class="on" href="#top">🏠 概要</a>
+      <a href="#features">📋 できること</a>
+      <a href="#flow">🔁 作業の流れ</a>
+      <a href="#safety">🔒 安全の仕組み</a>
+    </nav>
+  </aside>
+  <main id="top">
+    <h1>実装基板 納期管理・自動督促システム</h1>
+    <p class="lead">部品の納期回答を一覧で管理し、遅れそうな注文に督促メールを準備する仕組みです。</p>
 
-  <section>
-    <h2>できること</h2>
-    <ul>
-      <li><b>CSV の取り込み</b>: 基幹システムから出力した CSV を手動で取り込みます。</li>
-      <li><b>納期の判定</b>: 親コード（製品）ごとに、部品がそろうかどうかを判定します。</li>
-      <li><b>督促対象の一覧</b>: 納期回答が遅れている、または未回答の明細を一覧にします。</li>
-      <li><b>督促メールの準備</b>: 下書きを作り、担当者が承認してから送信します。</li>
-      <li><b>完成済みの管理</b>: 完成した親コードを登録し、一覧から外します。</li>
-      <li><b>Excel 出力</b>: 日々の管理表と完成済み一覧を Excel で出力します。</li>
-    </ul>
-  </section>
+    <div class="notice">社内のパソコンだけで使う前提のシステムです。このページは仕組みの紹介のみです。</div>
 
-  <section>
-    <h2>安全に使うための仕組み</h2>
-    <ul>
-      <li>ログインして、管理者・担当者・閲覧者の権限で操作を分けます。</li>
-      <li>督促メールは、担当者の承認を経てから送信します。</li>
-      <li>古いデータや不備のあるデータは「要確認」として分け、自動では判断しません。</li>
-      <li>インターネットではなく、社内のパソコンだけで使う前提です。</li>
-    </ul>
-  </section>
+    <div class="kpis">
+      <div class="kpi k1"><span class="ic">📋</span><div class="lb">督促対象</div><div class="v">納期回答が遅れた明細</div><div class="d">一覧で確認し、メールを準備</div></div>
+      <div class="kpi k2"><span class="ic">✅</span><div class="lb">セットの判定</div><div class="v">部品がそろうか判定</div><div class="d">問題なし・注意・危険</div></div>
+      <div class="kpi k3"><span class="ic">🔎</span><div class="lb">要確認</div><div class="v">不備のあるデータ</div><div class="d">自動では判断しない</div></div>
+      <div class="kpi k4"><span class="ic">📗</span><div class="lb">Excel 出力</div><div class="v">管理表・完成済み一覧</div><div class="d">毎日の管理表として使う</div></div>
+    </div>
 
-  <section>
-    <h2>作業の流れ</h2>
-    <ol>
-      <li>基幹システムから CSV を出力する（手動）。</li>
-      <li>画面の「CSV 取込」からアップロードする。</li>
-      <li>「督促対象・要確認」と「セット・リスク」で内容を確認する。</li>
-      <li>督促メールの下書きを承認し、送信する。</li>
-      <li>完成したら「完成登録」を行い、Excel を出力する。</li>
-    </ol>
-  </section>
+    <div class="grid">
+      <section class="card" id="features">
+        <h2>📋 できること</h2>
+        <ul>
+          <li><b>CSV の取り込み</b>: 基幹システムから出力した CSV を手動で取り込みます。</li>
+          <li><b>納期の判定</b>: 親コード（製品）ごとに、部品がそろうかを判定します。</li>
+          <li><b>督促対象の一覧</b>: 遅れている、または未回答の明細を一覧にします。</li>
+          <li><b>督促メールの準備</b>: 下書きを作り、担当者が承認してから送信します。</li>
+          <li><b>完成済みの管理</b>: 完成した親コードを登録し、一覧から外します。</li>
+        </ul>
+      </section>
 
-  <section>
-    <p class="note">注意: このページは誰でも見られる公開ページです。業務で使う画面や実際のデータは、このページには載せていません。</p>
-  </section>
-</main>
+      <section class="card" id="safety">
+        <h2>🔒 安全の仕組み</h2>
+        <ul>
+          <li>ログインし、管理者・担当者・閲覧者で操作を分けます。</li>
+          <li>督促メールは、担当者の承認を経てから送信します。</li>
+          <li>古いデータや不備のあるデータは「要確認」に分け、自動では判断しません。</li>
+          <li>基幹システム（CAMPUS）の操作や CSV の出力は、自動化しません。</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card" id="flow">
+      <h2>🔁 作業の流れ</h2>
+      <ol class="steps">
+        <li>基幹システムから CSV を手動で出力する。</li>
+        <li>画面の「CSV 取込」からアップロードする。</li>
+        <li>「督促対象・要確認」と「セット・リスク」で内容を確認する。</li>
+        <li>督促メールの下書きを承認し、送信する。</li>
+        <li>完成したら「完成登録」を行い、Excel を出力する。</li>
+      </ol>
+      <p class="note">タグ例: <span class="tag t1">督促</span><span class="tag t2">問題なし</span><span class="tag t3">完成済み</span></p>
+    </section>
+  </main>
+</div>
 <footer>実装基板 納期管理・自動督促システム 紹介ページ</footer>
 </body>
 </html>
